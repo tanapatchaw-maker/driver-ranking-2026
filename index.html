@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Ranking 2026 | INSEE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #B91C1C; --red-dark: #8B1515; --yellow: #FBBF24;
+    --yellow-soft: #FDE68A; --pink: #FCE4E4; --pink-2: #FBD3D3;
+    --ink: #1a1a1a; --ink-soft: #555; --gray-out: #E5E5E5;
+  }
+  body { font-family: 'Prompt', sans-serif; color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .red-block { background: var(--red); color: #fff; padding: .6rem 1.25rem; font-weight: 800; display: inline-block; }
+  .yellow-block { background: var(--yellow); padding: .5rem 1rem; font-weight: 700; display: inline-block; }
+  .hero-title-box { background: var(--red); color: #fff; padding: 1.75rem 2.5rem; transform: skew(-5deg); display: inline-block; box-shadow: 8px 8px 0 var(--yellow); }
+  .hero-title-box > * { transform: skew(5deg); }
+  .divider { height: 14px; background: linear-gradient(-45deg, transparent 33%, var(--red) 33%, var(--red) 66%, transparent 66%), linear-gradient(45deg, transparent 33%, var(--red) 33%, var(--red) 66%, transparent 66%); background-size: 22px 14px; }
+
+  .crit-pill { background: #fff; border: 2px solid var(--red); padding: .75rem 1rem; display: flex; align-items: center; gap: .75rem; position: relative; overflow: hidden; }
+  .crit-pill::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background: var(--yellow); }
+  .crit-icon { width: 38px; height: 38px; border-radius: 50%; background: var(--red); color: #fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size: 1.1rem; }
+
+  table.tbl { width: 100%; border-collapse: collapse; }
+  table.tbl th { background: var(--red); color: #fff; padding: .6rem .8rem; font-weight: 700; font-size: .9rem; text-align: center; }
+  table.tbl td { padding: .55rem .8rem; border: 1px solid #e5e5e5; background: var(--pink); font-size: .9rem; }
+  table.tbl td.cat { background: var(--red); color: #fff; font-weight: 700; text-align: center; }
+  table.tbl td.pts { text-align: center; font-weight: 700; color: var(--red-dark); font-variant-numeric: tabular-nums; }
+  table.tbl td.plus { color: #166534; }
+  table.tbl td.na { background: var(--gray-out); color: #999; text-align: center; font-style: italic; font-weight: 500; }
+
+  .prize { background: #fff; border: 3px solid var(--red); padding: 1.25rem; text-align: center; position: relative; }
+  .prize .rib { position:absolute; top:-10px; left:50%; transform:translateX(-50%); background: var(--yellow); padding: .2rem .8rem; font-weight: 700; font-size: .75rem; clip-path: polygon(0 0,100% 0,90% 100%,10% 100%); }
+
+  .stripes-bg { background-image: repeating-linear-gradient(45deg, transparent 0 18px, rgba(185,28,28,.04) 18px 36px); }
+
+  /* Rule notice cards */
+  .rule-card {
+    background: #fff; border: 2px solid var(--red); padding: 1rem; position: relative;
+    display: flex; gap: .75rem; align-items: flex-start;
+  }
+  .rule-num {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--red); color: #fff; font-weight: 800; font-size: .95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rule-card.warn { background: #FEF3C7; border-color: #D97706; }
+  .rule-card.warn .rule-num { background: #D97706; }
+  .rule-card.danger { background: #FEE2E2; border-color: var(--red-dark); }
+  .rule-card.danger .rule-num { background: var(--red-dark); }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 0;
+    border-bottom: 3px solid var(--red);
+  }
+  .tab-btn {
+    background: #fff; color: var(--red); border: 2px solid var(--red); border-bottom: none;
+    padding: .65rem 1rem; cursor: pointer; font-weight: 700; font-size: .85rem;
+    transition: all .2s;
+    flex: 1 1 auto; min-width: 180px;
+  }
+  .tab-btn:hover { background: var(--pink); }
+  .tab-btn.active { background: var(--red); color: #fff; }
+  .tab-panel { display: none; padding: 1.5rem 0 0; }
+  .tab-panel.active { display: block; }
+
+  /* Cutoff warning bar */
+  .cutoff-note {
+    background: linear-gradient(90deg, var(--red-dark) 0%, var(--red) 100%);
+    color: #fff; padding: 1rem 1.25rem; display: flex; align-items: center; gap: .75rem;
+  }
+  .cutoff-note .bang { font-size: 1.75rem; line-height: 1; }
+
+  details summary::-webkit-details-marker { display: none; }
+  details summary { list-style: none; }
+
+  /* ===== Hero animations ===== */
+  .hero-wrap {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #fff 0%, #FFF8F5 100%);
+  }
+  .bg-stripes-anim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(45deg, transparent 0 18px, rgba(185,28,28,.06) 18px 36px);
+    animation: stripesMove 25s linear infinite;
+  }
+  @keyframes stripesMove { from{background-position:0 0;} to{background-position:72px 72px;} }
+
+  .bg-glow { position:absolute; border-radius:50%; filter: blur(60px); pointer-events:none; }
+  .bg-glow-1 { top:-80px; left:8%; width:300px; height:300px; background: var(--yellow); opacity:.35; animation: glowPulse 6s ease-in-out infinite; }
+  .bg-glow-2 { bottom:-80px; right:8%; width:360px; height:360px; background: var(--red); opacity:.2; animation: glowPulse 7s ease-in-out infinite -3s; }
+  @keyframes glowPulse {
+    0%,100% { transform: scale(1); opacity: .2; }
+    50% { transform: scale(1.15); opacity: .4; }
+  }
+
+  .float-deco { position: absolute; font-weight:900; pointer-events:none; animation: float 6s ease-in-out infinite; }
+  .float-1 { top:12%; left:6%; font-size:2.5rem; color: var(--yellow); opacity:.7; }
+  .float-2 { top:20%; right:8%; font-size:1.75rem; color: var(--red); opacity:.5; animation-delay:-1.5s; }
+  .float-3 { bottom:18%; left:10%; font-size:1.5rem; color: var(--red); opacity:.5; animation-delay:-3s; }
+  .float-4 { bottom:14%; right:12%; font-size:2rem; color: var(--yellow); opacity:.7; animation-delay:-4.5s; }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(8deg); }
+  }
+
+  .fade-in { opacity: 0; animation: fadeInUp .9s ease-out forwards; }
+  .fade-in.d1 { animation-delay: .1s; }
+  .fade-in.d2 { animation-delay: .35s; }
+  .fade-in.d3 { animation-delay: .65s; }
+  .fade-in.d4 { animation-delay: .95s; }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Launch callout — big date highlight */
+  .launch-callout {
+    position: relative;
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 1.5rem 2rem 1.25rem;
+    background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+    color: #fff;
+    box-shadow: 0 15px 40px rgba(185,28,28,.35);
+    z-index: 2;
+  }
+  .launch-callout::before {
+    content: '';
+    position: absolute; inset: -3px;
+    background: linear-gradient(45deg, var(--yellow), transparent 40%, var(--yellow), transparent 60%, var(--yellow));
+    background-size: 300% 300%;
+    z-index: -1;
+    animation: borderShine 4s linear infinite;
+  }
+  @keyframes borderShine {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  .launch-label {
+    font-size: .85rem;
+    letter-spacing: .2em;
+    font-weight: 800;
+    color: var(--yellow);
+    margin-bottom: .5rem;
+  }
+  .launch-row { display: flex; align-items: center; justify-content: center; gap: 1.25rem; }
+  .date-num {
+    font-size: 5.5rem; font-weight: 900; line-height: .9;
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--red-dark), 6px 6px 0 rgba(0,0,0,.15);
+    animation: dateBounce 2.5s ease-in-out infinite;
+  }
+  @keyframes dateBounce {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .date-rest { text-align: left; line-height: 1.1; }
+  .date-month { font-size: 1.6rem; font-weight: 800; }
+  .date-year { font-size: 1rem; letter-spacing: .35em; color: var(--yellow); font-weight: 700; }
+  .launch-tag { margin-top: .75rem; font-size: 1.1rem; font-weight: 700; color: var(--yellow); letter-spacing: .05em; }
+  .launch-tag .arrow { display: inline-block; animation: rightArrow 1.5s ease-in-out infinite; }
+  @keyframes rightArrow { 0%,100%{transform:translateX(0);} 50%{transform:translateX(6px);} }
+
+  /* Countdown pill */
+  .countdown-pill {
+    display: inline-flex; align-items: center; gap: .6rem;
+    margin-top: 1rem;
+    padding: .55rem 1.5rem;
+    background: var(--yellow);
+    color: var(--red-dark);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: .95rem;
+    box-shadow: 0 0 0 0 rgba(251,191,36,.8);
+    animation: pulseRing 2s ease-out infinite;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(251,191,36,.7); }
+    70% { box-shadow: 0 0 0 18px rgba(251,191,36,0); }
+    100% { box-shadow: 0 0 0 0 rgba(251,191,36,0); }
+  }
+  .count-num { font-size: 1.5rem; font-weight: 900; }
+
+  @media (max-width: 640px) {
+    .date-num { font-size: 4rem; }
+    .date-month { font-size: 1.25rem; }
+    .launch-callout { padding: 1.25rem 1.5rem 1rem; }
+  }
+
+</style>
+</head>
+<body class="bg-white">
+
+<!-- ============== HERO (animated) ============== -->
+<section class="hero-wrap py-14 md:py-20 text-center" style="border-bottom: 6px solid var(--red);">
+  <!-- Animated background layers -->
+  <div class="bg-stripes-anim"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="float-deco float-1">✦</div>
+  <div class="float-deco float-2">★</div>
+  <div class="float-deco float-3">✦</div>
+  <div class="float-deco float-4">★</div>
+
+  <div class="max-w-5xl mx-auto px-6 relative" style="z-index: 2;">
+    <div class="fade-in d1" style="font-weight: 800; color: var(--red); letter-spacing: .08em; font-size: 1.1rem;">✦ INSEE</div>
+
+    <div class="fade-in d2">
+      <div class="hero-title-box mt-4 mb-5">
+        <div class="text-5xl md:text-7xl font-black leading-none">Driver Ranking</div>
+        <div class="text-xl md:text-2xl font-semibold mt-2" style="color: var(--yellow);">Program 2026</div>
+      </div>
+    </div>
+
+    <div class="fade-in d3 mt-2">
+      <div class="yellow-block text-base md:text-lg">พนักงานจัดส่งคุณภาพ · ส่งมอบอย่างมั่นใจ</div>
+    </div>
+
+    <!-- BIG LAUNCH CALLOUT -->
+    <div class="fade-in d4">
+      <div class="launch-callout mt-6">
+        <div class="launch-label">🚀 เริ่มโครงการ</div>
+        <div class="launch-row">
+          <div class="date-num">1</div>
+          <div class="date-rest">
+            <div class="date-month">พฤษภาคม</div>
+            <div class="date-year">2 0 2 6</div>
+          </div>
+        </div>
+        <div class="launch-tag">นี้เริ่มโครงการ! <span class="arrow">➜</span></div>
+      </div>
+      <div>
+        <div class="countdown-pill">
+          ⏳ อีก <span class="count-num" id="days-left">—</span> วัน
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SECTION 1: ได้อะไร ============== -->
+<section class="py-12" style="background: #fff;">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="red-block text-xl md:text-2xl mb-2">💰 ได้อะไร?</div>
+    <div class="text-sm mb-6" style="color: var(--ink-soft);">เงินรางวัล + โล่ + เสื้อสามารถ</div>
+
+    <div class="mb-6 p-4" style="background: var(--pink); border-left: 6px solid var(--red);">
+      <div class="text-xs font-bold mb-1" style="color: var(--red);">รายเดือน</div>
+      <div class="font-semibold">ผู้ขนส่งที่มีคะแนนสูงสุด · <span style="color: var(--red);">3-5 รางวัล/กลุ่ม</span></div>
+    </div>
+
+    <div class="mb-6 p-4" style="background: var(--pink); border: 2px solid var(--red);">
+      <div class="flex justify-between flex-wrap gap-3 items-center">
+        <div>
+          <div class="text-xs font-bold mb-1" style="color: var(--red);">ประจำปี · SAFETY CULTURE</div>
+          <div class="font-semibold">ปูนผง อันดับ 1 ของแต่ละราย · 3 รางวัล</div>
+        </div>
+        <div class="text-2xl font-black" style="color: var(--red);">฿2,000</div>
+      </div>
+    </div>
+
+    <div class="text-xs font-bold mb-2" style="color: var(--red);">ประจำปี · GROUP RANKING (ปูนผง + ปูนถุง)</div>
+    <div class="grid grid-cols-3 gap-3">
+      <div class="prize">
+        <div class="rib">อันดับ 1</div>
+        <div class="text-3xl mt-3">🥇</div>
+        <div class="text-xs mb-1">1 รางวัล</div>
+        <div class="text-2xl font-black" style="color: var(--red);">฿3,000</div>
+      </div>
+      <div class="prize">
+        <div class="rib">อันดับ 2</div>
+        <div class="text-3xl mt-3">🥈</div>
+        <div class="text-xs mb-1">1 รางวัล</div>
+        <div class="text-2xl font-black" style="color: var(--red);">฿2,000</div>
+      </div>
+      <div class="prize">
+        <div class="rib">อันดับ 3</div>
+        <div class="text-3xl mt-3">🥉</div>
+        <div class="text-xs mb-1">3 รางวัล</div>
+        <div class="text-2xl font-black" style="color: var(--red);">฿1,000</div>
+      </div>
+    </div>
+
+    <div class="mt-5 flex flex-wrap gap-3 text-sm">
+      <div class="flex items-center gap-2 px-3 py-2" style="background: var(--pink);"><span class="text-2xl">🏅</span><strong>โล่ประกาศเกียรติคุณ</strong></div>
+      <div class="flex items-center gap-2 px-3 py-2" style="background: var(--pink);"><span class="text-2xl">👕</span><strong>เสื้อสามารถ</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============== SECTION 2: ประเมินอะไร ============== -->
+<section class="py-12" style="background: #F7F7F7;">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="red-block text-xl md:text-2xl mb-2">🔍 ประเมินอะไร?</div>
+    <div class="text-sm mb-6" style="color: var(--ink-soft);">6 หมวดหลัก · Safety Talk เพิ่มคะแนนได้หมวดเดียว</div>
+
+    <div class="grid md:grid-cols-2 gap-3 mb-8">
+      <div class="crit-pill">
+        <div class="crit-icon">🦺</div>
+        <div><strong>พฤติกรรม</strong><div class="text-xs" style="color: var(--ink-soft);">PPE / ตรวจรถประจำวัน</div></div>
+      </div>
+      <div class="crit-pill">
+        <div class="crit-icon">🚨</div>
+        <div><strong>การฝ่าฝืน</strong><div class="text-xs" style="color: var(--ink-soft);">ความเร็ว / แอลกอฮอล์</div></div>
+      </div>
+      <div class="crit-pill">
+        <div class="crit-icon">🕐</div>
+        <div><strong>เวลาพักผ่อน</strong><div class="text-xs" style="color: var(--ink-soft);">ขับ 4 ชม. พัก 30 นาที / พักสะสม 10 ชม./วัน</div></div>
+      </div>
+      <div class="crit-pill">
+        <div class="crit-icon">📹</div>
+        <div><strong>DMS Alert</strong><div class="text-xs" style="color: var(--ink-soft);">Fatigue / คลุมกล้อง / เข็มขัด / มือถือ</div></div>
+      </div>
+      <div class="crit-pill">
+        <div class="crit-icon">💥</div>
+        <div><strong>อุบัติเหตุ</strong><div class="text-xs" style="color: var(--ink-soft);">จำนวน / ความรุนแรง</div></div>
+      </div>
+      <div class="crit-pill" style="background: var(--yellow);">
+        <div class="crit-icon" style="background: var(--red-dark);">✨</div>
+        <div><strong>Safety Talk</strong><div class="text-xs"><span style="color: var(--red);">+5 คะแนน</span> (หมวดเดียวที่ได้เพิ่ม)</div></div>
+      </div>
+    </div>
+
+    <!-- ========= NEW: เกณฑ์การหักคะแนน ========= -->
+    <div class="red-block text-lg md:text-xl mb-4">📋 เกณฑ์การหักคะแนน</div>
+
+    <div class="grid md:grid-cols-2 gap-3 mb-6">
+      <div class="rule-card">
+        <div class="rule-num">1</div>
+        <div class="text-sm">
+          <strong>เริ่มที่ 100 คะแนน / shipment</strong>
+          <div class="text-xs mt-1" style="color: var(--ink-soft);">พนักงานจัดส่งทุกคนที่วิ่งงาน</div>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">2</div>
+        <div class="text-sm">
+          <strong>หักสะสม</strong> หากใน 1 shipment พบการฝ่าฝืน &gt; 1 รายการ
+          <div class="text-xs mt-1" style="color: var(--ink-soft);">ตัวอย่าง: −10 + −5 = หัก 15 คะแนน</div>
+        </div>
+      </div>
+      <div class="rule-card warn">
+        <div class="rule-num">3</div>
+        <div class="text-sm">
+          <strong>กลุ่มที่ไม่มีกล้อง DMS</strong> — ไม่ประเมินหมวด DMS
+          <div class="text-xs mt-1" style="color: var(--ink-soft);">ได้แก่: L2 · ปูนผงสัญญา · ปูนถุงสัญญา (ประเมินเฉพาะ L2 / GPS / PPE / Truck / Accident)</div>
+        </div>
+      </div>
+      <div class="rule-card danger">
+        <div class="rule-num">!</div>
+        <div class="text-sm">
+          <strong>Alcohol / Road Accident (CI)</strong> → <span style="color: var(--red-dark); font-weight: 800;">ตัดออกจากการประเมินทันที</span>
+          <div class="text-xs mt-1" style="color: var(--ink-soft);">ไม่คิดคะแนนต่อ ไม่มีสิทธิ์ลุ้นรางวัลในเดือนนั้น</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deduction table with DMS callout -->
+    <div class="overflow-x-auto shadow">
+      <table class="tbl">
+        <thead>
+          <tr><th style="width:22%;">หมวด</th><th>หัวข้อ</th><th style="width:18%;">คะแนน</th></tr>
+        </thead>
+        <tbody>
+          <tr style="background: #FFF3CD;">
+            <td colspan="3" style="background: #FFF3CD; color: #8B1515; font-size: .8rem; padding: .4rem .8rem; font-weight: 600;">
+              ⚠️ 4 รายการด้านล่างประเมิน<strong>เฉพาะ Strategic Partner (DMS)</strong> เท่านั้น
+            </td>
+          </tr>
+          <tr><td rowspan="4" class="cat">DMS</td><td>ไม่คาดเข็มขัดนิรภัย</td><td class="pts">−10</td></tr>
+          <tr><td>ใช้โทรศัพท์ขณะขับ</td><td class="pts">−10</td></tr>
+          <tr><td>คลุมกล้อง DMS</td><td class="pts">−10</td></tr>
+          <tr><td>Fatigue — Eye closing</td><td class="pts">−10</td></tr>
+
+          <tr style="background: #D1FAE5;">
+            <td colspan="3" style="background: #D1FAE5; color: #166534; font-size: .8rem; padding: .4rem .8rem; font-weight: 600;">
+              ✓ ทุกรายการด้านล่างประเมิน<strong>ทุกกลุ่ม</strong>
+            </td>
+          </tr>
+          <tr><td class="cat">L2</td><td>Safety Talk (รายเดือน)</td><td class="pts plus">+5</td></tr>
+          <tr><td rowspan="4" class="cat">GPS</td><td>ขับ 4 ชม. พัก 30 นาที</td><td class="pts">−5</td></tr>
+          <tr><td>พักสะสม 10 ชม./วัน</td><td class="pts">−10</td></tr>
+          <tr><td>Speed</td><td class="pts">−10</td></tr>
+          <tr><td>Swiping driver license</td><td class="pts">−5</td></tr>
+          <tr><td colspan="2" class="cat" style="text-align:left; padding-left:1rem;">PPE (รายเดือน)</td><td class="pts">−5</td></tr>
+          <tr><td colspan="2" class="cat" style="text-align:left; padding-left:1rem;">Truck Inspection</td><td class="pts">−5</td></tr>
+          <tr><td colspan="2" class="cat" style="background: var(--red-dark); text-align:left; padding-left:1rem;">🚫 Alcohol</td><td class="pts" style="background: var(--pink-2); font-size:.8rem;">ตัดออก</td></tr>
+          <tr><td colspan="2" class="cat" style="background: var(--red-dark); text-align:left; padding-left:1rem;">🚫 Road Accident (CI)</td><td class="pts" style="background: var(--pink-2); font-size:.8rem;">ตัดออก</td></tr>
+          <tr><td colspan="2" class="cat" style="text-align:left; padding-left:1rem;">Accident (Under CI)</td><td class="pts">−10</td></tr>
+          <tr><td colspan="2" class="cat" style="text-align:left; padding-left:1rem;">Other</td><td class="pts">−5</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-5 grid md:grid-cols-2 gap-3 text-sm">
+      <div class="p-3" style="background: var(--pink);">🚚 งานใกล้ ต้อง <strong style="color: var(--red);">&gt; 15 shipments/เดือน</strong></div>
+      <div class="p-3" style="background: var(--pink);">🛣️ งานไกล ต้อง <strong style="color: var(--red);">&gt; 10 shipments/เดือน</strong></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============== SECTION 3: SCENARIOS (4 tabs) ============== -->
+<section class="py-12" style="background: #fff;">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="red-block text-xl md:text-2xl mb-2">🧮 ตัวอย่างคิดคะแนน (ทั้งเดือน)</div>
+    <div class="text-sm mb-6" style="color: var(--ink-soft);">เลือกดูตามกลุ่มผู้ขนส่ง — หักคะแนนต่างกันตามอุปกรณ์ที่มี</div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="tab-a" onclick="showTab('tab-a')">
+        A · Strategic Partner (DMS)
+      </button>
+      <button class="tab-btn" data-tab="tab-b" onclick="showTab('tab-b')">
+        B · L2 (Safety Culture)
+      </button>
+      <button class="tab-btn" data-tab="tab-c" onclick="showTab('tab-c')">
+        C · ปูนผง (สัญญา)
+      </button>
+      <button class="tab-btn" data-tab="tab-d" onclick="showTab('tab-d')">
+        D · ปูนถุง (สัญญา)
+      </button>
+    </div>
+
+    <!-- ========== TAB A: Strategic Partner DMS ========== -->
+    <div id="tab-a" class="tab-panel active">
+      <div class="mb-5 p-5" style="background: var(--red); color: #fff;">
+        <div class="flex flex-wrap items-center gap-4 justify-between">
+          <div>
+            <div class="text-xs font-bold mb-1" style="color: var(--yellow);">CASE A · ผู้ขนส่ง A (สมมุติ)</div>
+            <div class="text-xl md:text-2xl font-black">ปูนผง · Strategic Partner (DMS)</div>
+            <div class="text-sm mt-1 opacity-90">มีกล้อง DMS · ประเมินทุกหมวด · งานใกล้</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs" style="color: var(--yellow);">SHIPMENT / เดือน</div>
+            <div class="text-5xl font-black">600</div>
+            <div class="text-xs mt-1">✓ ผ่านเกณฑ์ (&gt;15)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZONE BREAKDOWN -->
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">📍</span>
+          <span class="font-bold">โซนที่วิ่ง (รวมคะแนนจากทุกโซนเข้าด้วยกัน)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 text-center" style="background: var(--pink); border: 2px solid var(--red);">
+            <div class="text-xs font-semibold" style="color: var(--red);">ZONE 1</div>
+            <div class="font-bold">Pool Inner</div>
+            <div class="text-3xl font-black mt-1" style="color: var(--red-dark);">350</div>
+            <div class="text-xs">shipments</div>
+          </div>
+          <div class="p-3 text-center" style="background: var(--pink); border: 2px solid var(--red);">
+            <div class="text-xs font-semibold" style="color: var(--red);">ZONE 2</div>
+            <div class="font-bold">Pool Outer</div>
+            <div class="text-3xl font-black mt-1" style="color: var(--red-dark);">250</div>
+            <div class="text-xs">shipments</div>
+          </div>
+        </div>
+        <div class="mt-2 p-2 text-center text-sm" style="background: var(--yellow); font-weight: 700;">
+          ↓ รวม 2 zones = <strong>600 shipments</strong> · คะแนนจะถูก<span style="color: var(--red);">รวมกัน</span>เพื่อจัดอันดับ
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">1</span>
+          <span class="font-bold">คะแนนต่อเที่ยว (รวม 600 shipments จาก 2 zones)</span>
+        </div>
+        <div class="overflow-x-auto shadow">
+          <table class="tbl text-sm">
+            <thead>
+              <tr><th style="width:45%;">ลักษณะ shipment</th><th style="width:15%;">จำนวน</th><th style="width:20%;">คะแนน/เที่ยว</th><th style="width:20%;">รวม</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>✓ ไม่พบเคส</td><td class="pts" style="color: #166534;">570</td><td class="pts" style="color: #166534;">100</td><td class="pts" style="color: #166534;">57,000</td></tr>
+              <tr><td>− ไม่คาดเข็มขัดนิรภัย <span style="color: var(--red); font-weight: 600;">(−10)</span></td><td class="pts">15</td><td class="pts">90</td><td class="pts">1,350</td></tr>
+              <tr><td>− ใช้โทรศัพท์ขณะขับ <span style="color: var(--red); font-weight: 600;">(−10)</span></td><td class="pts">8</td><td class="pts">90</td><td class="pts">720</td></tr>
+              <tr><td>− คลุมกล้อง DMS + ขับ 4 ชม. ไม่พัก <span style="color: var(--red); font-weight: 600;">(−10 −5)</span></td><td class="pts">7</td><td class="pts">85</td><td class="pts">595</td></tr>
+              <tr style="background: var(--yellow);"><td colspan="3" style="background: var(--yellow); font-weight: 800; text-align: right; padding-right: 1rem;">รวม shipments =</td><td class="pts" style="background: var(--yellow); font-size: 1.1rem;">59,665</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">2</span>
+          <span class="font-bold">คะแนนสรุปรอบเดือน</span>
+        </div>
+        <div class="overflow-x-auto shadow">
+          <table class="tbl text-sm">
+            <thead><tr><th style="width:60%;">รายการ</th><th style="width:20%;">สถานะ</th><th style="width:20%;">คะแนน</th></tr></thead>
+            <tbody>
+              <tr><td>✨ Safety Talk (เข้าร่วมครบ)</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts plus">+5</td></tr>
+              <tr><td>🦺 PPE (รายเดือน)</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts">0</td></tr>
+              <tr><td>🚛 Truck Inspection</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts">0</td></tr>
+              <tr style="background: var(--yellow);"><td colspan="2" style="background: var(--yellow); font-weight: 800; text-align: right; padding-right: 1rem;">รวมรอบเดือน =</td><td class="pts" style="background: var(--yellow); font-size: 1.1rem;">+5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-6 text-center" style="background: var(--red); color: #fff;">
+        <div class="text-xs mb-2" style="color: var(--yellow);">คะแนน SHIPMENT + ROUND-UP</div>
+        <div class="font-mono text-lg mb-2 opacity-90">59,665 + 5</div>
+        <div class="text-5xl md:text-6xl font-black">= 59,670</div>
+        <div class="mt-2 text-sm">เฉลี่ย <strong style="color: var(--yellow);">99.4</strong> / shipment (รวม 2 zones)</div>
+      </div>
+
+      <div class="cutoff-note mt-4">
+        <div class="bang">⚠️</div>
+        <div class="text-sm">
+          <strong>หากตรวจพบ Alcohol หรือ Road Accident (CI)</strong> ในเดือนนั้น →
+          ถูก<strong>ตัดออกจากการประเมินทันที</strong> ไม่มีสิทธิ์ลุ้นรางวัล
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB B: L2 Safety Culture ========== -->
+    <div id="tab-b" class="tab-panel">
+      <div class="mb-5 p-5" style="background: var(--red); color: #fff;">
+        <div class="flex flex-wrap items-center gap-4 justify-between">
+          <div>
+            <div class="text-xs font-bold mb-1" style="color: var(--yellow);">CASE B · ผู้ขนส่ง B (สมมุติ)</div>
+            <div class="text-xl md:text-2xl font-black">ปูนผง · L2 (Safety Culture)</div>
+            <div class="text-sm mt-1 opacity-90">⚠️ ไม่มีกล้อง DMS → ตัดหมวด DMS ออก · งานใกล้</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs" style="color: var(--yellow);">SHIPMENT / เดือน</div>
+            <div class="text-5xl font-black">200</div>
+            <div class="text-xs mt-1">✓ ผ่านเกณฑ์ (&gt;15)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DMS items excluded note -->
+      <div class="p-3 mb-4 text-sm" style="background: var(--gray-out); border-left: 4px solid #999;">
+        <strong>ไม่ประเมิน:</strong> ไม่คาดเข็มขัด · ใช้โทรศัพท์ · คลุมกล้อง DMS · Fatigue-Eye closing
+        <span class="text-xs" style="color: var(--ink-soft);">(เพราะไม่มีกล้อง DMS)</span>
+      </div>
+
+      <!-- ZONE BREAKDOWN -->
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">📍</span>
+          <span class="font-bold">โซนที่วิ่ง (รวมคะแนนจากทุกโซนเข้าด้วยกัน)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 text-center" style="background: var(--pink); border: 2px solid var(--red);">
+            <div class="text-xs font-semibold" style="color: var(--red);">ZONE 1</div>
+            <div class="font-bold">East</div>
+            <div class="text-3xl font-black mt-1" style="color: var(--red-dark);">130</div>
+            <div class="text-xs">shipments</div>
+          </div>
+          <div class="p-3 text-center" style="background: var(--pink); border: 2px solid var(--red);">
+            <div class="text-xs font-semibold" style="color: var(--red);">ZONE 2</div>
+            <div class="font-bold">Pool Outer</div>
+            <div class="text-3xl font-black mt-1" style="color: var(--red-dark);">70</div>
+            <div class="text-xs">shipments</div>
+          </div>
+        </div>
+        <div class="mt-2 p-2 text-center text-sm" style="background: var(--yellow); font-weight: 700;">
+          ↓ รวม 2 zones = <strong>200 shipments</strong> · คะแนนจะถูก<span style="color: var(--red);">รวมกัน</span>เพื่อจัดอันดับ
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">1</span>
+          <span class="font-bold">คะแนนต่อเที่ยว (รวม 200 shipments จาก 2 zones)</span>
+        </div>
+        <div class="overflow-x-auto shadow">
+          <table class="tbl text-sm">
+            <thead><tr><th style="width:45%;">ลักษณะ shipment</th><th style="width:15%;">จำนวน</th><th style="width:20%;">คะแนน/เที่ยว</th><th style="width:20%;">รวม</th></tr></thead>
+            <tbody>
+              <tr><td>✓ ไม่พบเคส</td><td class="pts" style="color: #166534;">188</td><td class="pts" style="color: #166534;">100</td><td class="pts" style="color: #166534;">18,800</td></tr>
+              <tr><td>− Speed เกินกฎหมาย <span style="color: var(--red); font-weight: 600;">(−10)</span></td><td class="pts">5</td><td class="pts">90</td><td class="pts">450</td></tr>
+              <tr><td>− ขับ 4 ชม. ไม่พัก <span style="color: var(--red); font-weight: 600;">(−5)</span></td><td class="pts">4</td><td class="pts">95</td><td class="pts">380</td></tr>
+              <tr><td>− Swiping license + ขับ 4 ชม. ไม่พัก <span style="color: var(--red); font-weight: 600;">(−5 −5)</span></td><td class="pts">3</td><td class="pts">90</td><td class="pts">270</td></tr>
+              <tr style="background: var(--yellow);"><td colspan="3" style="background: var(--yellow); font-weight: 800; text-align: right; padding-right: 1rem;">รวม shipments =</td><td class="pts" style="background: var(--yellow); font-size: 1.1rem;">19,900</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">2</span>
+          <span class="font-bold">คะแนนสรุปรอบเดือน</span>
+        </div>
+        <div class="overflow-x-auto shadow">
+          <table class="tbl text-sm">
+            <thead><tr><th style="width:60%;">รายการ</th><th style="width:20%;">สถานะ</th><th style="width:20%;">คะแนน</th></tr></thead>
+            <tbody>
+              <tr><td>✨ Safety Talk (เข้าร่วมครบ)</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts plus">+5</td></tr>
+              <tr><td>🦺 PPE (รายเดือน)</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts">0</td></tr>
+              <tr><td>🚛 Truck Inspection</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts">0</td></tr>
+              <tr style="background: var(--yellow);"><td colspan="2" style="background: var(--yellow); font-weight: 800; text-align: right; padding-right: 1rem;">รวมรอบเดือน =</td><td class="pts" style="background: var(--yellow); font-size: 1.1rem;">+5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-6 text-center" style="background: var(--red); color: #fff;">
+        <div class="text-xs mb-2" style="color: var(--yellow);">คะแนน SHIPMENT + ROUND-UP</div>
+        <div class="font-mono text-lg mb-2 opacity-90">19,900 + 5</div>
+        <div class="text-5xl md:text-6xl font-black">= 19,905</div>
+        <div class="mt-2 text-sm">เฉลี่ย <strong style="color: var(--yellow);">99.5</strong> / shipment (รวม 2 zones)</div>
+      </div>
+
+      <div class="cutoff-note mt-4">
+        <div class="bang">⚠️</div>
+        <div class="text-sm">
+          <strong>หากตรวจพบ Alcohol หรือ Road Accident (CI)</strong> ในเดือนนั้น →
+          ถูก<strong>ตัดออกจากการประเมินทันที</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB C: ปูนผง สัญญา ========== -->
+    <div id="tab-c" class="tab-panel">
+      <div class="mb-5 p-5" style="background: var(--red); color: #fff;">
+        <div class="flex flex-wrap items-center gap-4 justify-between">
+          <div>
+            <div class="text-xs font-bold mb-1" style="color: var(--yellow);">CASE C · ผู้ขนส่ง C (สมมุติ)</div>
+            <div class="text-xl md:text-2xl font-black">ปูนผง · ผู้ขนส่งที่มีสัญญา</div>
+            <div class="text-sm mt-1 opacity-90">⚠️ ไม่มีกล้อง DMS → ตัดหมวด DMS ออก · งานไกล</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs" style="color: var(--yellow);">SHIPMENT / เดือน</div>
+            <div class="text-5xl font-black">60</div>
+            <div class="text-xs mt-1">✓ ผ่านเกณฑ์ (&gt;10)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 mb-4 text-sm" style="background: var(--gray-out); border-left: 4px solid #999;">
+        <strong>ไม่ประเมิน:</strong> ไม่คาดเข็มขัด · ใช้โทรศัพท์ · คลุมกล้อง DMS · Fatigue-Eye closing
+        <span class="text-xs" style="color: var(--ink-soft);">(เพราะไม่มีกล้อง DMS)</span>
+      </div>
+
+      <!-- ZONE BREAKDOWN -->
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">📍</span>
+          <span class="font-bold">โซนที่วิ่ง (รวมคะแนนจากทุกโซนเข้าด้วยกัน)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 text-center" style="background: var(--pink); border: 2px solid var(--red);">
+            <div class="text-xs font-semibold" style="color: var(--red);">ZONE 1</div>
+            <div class="font-bold">Upper North</div>
+            <div class="text-3xl font-black mt-1" style="color: var(--red-dark);">35</div>
+            <div class="text-xs">shipments</div>
+          </div>
+          <div class="p-3 text-center" style="background: var(--pink); border: 2px solid var(--red);">
+            <div class="text-xs font-semibold" style="color: var(--red);">ZONE 2</div>
+            <div class="font-bold">Lower North</div>
+            <div class="text-3xl font-black mt-1" style="color: var(--red-dark);">25</div>
+            <div class="text-xs">shipments</div>
+          </div>
+        </div>
+        <div class="mt-2 p-2 text-center text-sm" style="background: var(--yellow); font-weight: 700;">
+          ↓ รวม 2 zones = <strong>60 shipments</strong> · คะแนนจะถูก<span style="color: var(--red);">รวมกัน</span>เพื่อจัดอันดับ
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">1</span>
+          <span class="font-bold">คะแนนต่อเที่ยว (รวม 60 shipments · งานไกล)</span>
+        </div>
+        <div class="overflow-x-auto shadow">
+          <table class="tbl text-sm">
+            <thead><tr><th style="width:45%;">ลักษณะ shipment</th><th style="width:15%;">จำนวน</th><th style="width:20%;">คะแนน/เที่ยว</th><th style="width:20%;">รวม</th></tr></thead>
+            <tbody>
+              <tr><td>✓ ไม่พบเคส</td><td class="pts" style="color: #166534;">55</td><td class="pts" style="color: #166534;">100</td><td class="pts" style="color: #166534;">5,500</td></tr>
+              <tr><td>− Speed เกินกฎหมาย <span style="color: var(--red); font-weight: 600;">(−10)</span></td><td class="pts">3</td><td class="pts">90</td><td class="pts">270</td></tr>
+              <tr><td>− พักสะสม 10 ชม./วัน <span style="color: var(--red); font-weight: 600;">(−10)</span></td><td class="pts">2</td><td class="pts">90</td><td class="pts">180</td></tr>
+              <tr style="background: var(--yellow);"><td colspan="3" style="background: var(--yellow); font-weight: 800; text-align: right; padding-right: 1rem;">รวม shipments =</td><td class="pts" style="background: var(--yellow); font-size: 1.1rem;">5,950</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">2</span>
+          <span class="font-bold">คะแนนสรุปรอบเดือน</span>
+        </div>
+        <div class="overflow-x-auto shadow">
+          <table class="tbl text-sm">
+            <thead><tr><th style="width:60%;">รายการ</th><th style="width:20%;">สถานะ</th><th style="width:20%;">คะแนน</th></tr></thead>
+            <tbody>
+              <tr><td>✨ Safety Talk (เข้าร่วมครบ)</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts plus">+5</td></tr>
+              <tr><td>🦺 PPE (รายเดือน)</td><td class="pts" style="color: var(--red-dark);">ไม่ผ่าน</td><td class="pts">−5</td></tr>
+              <tr><td>🚛 Truck Inspection</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts">0</td></tr>
+              <tr style="background: var(--yellow);"><td colspan="2" style="background: var(--yellow); font-weight: 800; text-align: right; padding-right: 1rem;">รวมรอบเดือน =</td><td class="pts" style="background: var(--yellow); font-size: 1.1rem;">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-6 text-center" style="background: var(--red); color: #fff;">
+        <div class="text-xs mb-2" style="color: var(--yellow);">คะแนน SHIPMENT + ROUND-UP</div>
+        <div class="font-mono text-lg mb-2 opacity-90">5,950 + 0</div>
+        <div class="text-5xl md:text-6xl font-black">= 5,950</div>
+        <div class="mt-2 text-sm">เฉลี่ย <strong style="color: var(--yellow);">99.2</strong> / shipment (รวม 2 zones)</div>
+      </div>
+
+      <div class="cutoff-note mt-4">
+        <div class="bang">⚠️</div>
+        <div class="text-sm">
+          <strong>หากตรวจพบ Alcohol หรือ Road Accident (CI)</strong> ในเดือนนั้น →
+          ถูก<strong>ตัดออกจากการประเมินทันที</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB D: ปูนถุง สัญญา ========== -->
+    <div id="tab-d" class="tab-panel">
+      <div class="mb-5 p-5" style="background: var(--red); color: #fff;">
+        <div class="flex flex-wrap items-center gap-4 justify-between">
+          <div>
+            <div class="text-xs font-bold mb-1" style="color: var(--yellow);">CASE D · ผู้ขนส่ง D (สมมุติ)</div>
+            <div class="text-xl md:text-2xl font-black">ปูนถุง · ผู้ขนส่งที่มีสัญญา</div>
+            <div class="text-sm mt-1 opacity-90">⚠️ ไม่มีกล้อง DMS → ตัดหมวด DMS ออก · งานใกล้</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs" style="color: var(--yellow);">SHIPMENT / เดือน</div>
+            <div class="text-5xl font-black">60</div>
+            <div class="text-xs mt-1">✓ ผ่านเกณฑ์ (&gt;15)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 mb-4 text-sm" style="background: var(--gray-out); border-left: 4px solid #999;">
+        <strong>ไม่ประเมิน:</strong> ไม่คาดเข็มขัด · ใช้โทรศัพท์ · คลุมกล้อง DMS · Fatigue-Eye closing
+        <span class="text-xs" style="color: var(--ink-soft);">(เพราะไม่มีกล้อง DMS)</span>
+      </div>
+
+      <!-- ZONE BREAKDOWN -->
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">📍</span>
+          <span class="font-bold">โซนที่วิ่ง (รวมคะแนนจากทุกโซนเข้าด้วยกัน)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 text-center" style="background: var(--pink); border: 2px solid var(--red);">
+            <div class="text-xs font-semibold" style="color: var(--red);">ZONE 1</div>
+            <div class="font-bold">NE (ตะวันออกเฉียงเหนือ)</div>
+            <div class="text-3xl font-black mt-1" style="color: var(--red-dark);">35</div>
+            <div class="text-xs">shipments</div>
+          </div>
+          <div class="p-3 text-center" style="background: var(--pink); border: 2px solid var(--red);">
+            <div class="text-xs font-semibold" style="color: var(--red);">ZONE 2</div>
+            <div class="font-bold">South (ใต้)</div>
+            <div class="text-3xl font-black mt-1" style="color: var(--red-dark);">25</div>
+            <div class="text-xs">shipments</div>
+          </div>
+        </div>
+        <div class="mt-2 p-2 text-center text-sm" style="background: var(--yellow); font-weight: 700;">
+          ↓ รวม 2 zones = <strong>60 shipments</strong> · คะแนนจะถูก<span style="color: var(--red);">รวมกัน</span>เพื่อจัดอันดับ
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">1</span>
+          <span class="font-bold">คะแนนต่อเที่ยว (รวม 60 shipments จาก 2 zones)</span>
+        </div>
+        <div class="overflow-x-auto shadow">
+          <table class="tbl text-sm">
+            <thead><tr><th style="width:45%;">ลักษณะ shipment</th><th style="width:15%;">จำนวน</th><th style="width:20%;">คะแนน/เที่ยว</th><th style="width:20%;">รวม</th></tr></thead>
+            <tbody>
+              <tr><td>✓ ไม่พบเคส</td><td class="pts" style="color: #166534;">53</td><td class="pts" style="color: #166534;">100</td><td class="pts" style="color: #166534;">5,300</td></tr>
+              <tr><td>− Swiping driver license <span style="color: var(--red); font-weight: 600;">(−5)</span></td><td class="pts">5</td><td class="pts">95</td><td class="pts">475</td></tr>
+              <tr><td>− พักสะสม 10 ชม./วัน <span style="color: var(--red); font-weight: 600;">(−10)</span></td><td class="pts">2</td><td class="pts">90</td><td class="pts">180</td></tr>
+              <tr style="background: var(--yellow);"><td colspan="3" style="background: var(--yellow); font-weight: 800; text-align: right; padding-right: 1rem;">รวม shipments =</td><td class="pts" style="background: var(--yellow); font-size: 1.1rem;">5,955</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-7 h-7 rounded-full font-black text-sm flex items-center justify-center" style="background: var(--red); color: #fff;">2</span>
+          <span class="font-bold">คะแนนสรุปรอบเดือน</span>
+        </div>
+        <div class="overflow-x-auto shadow">
+          <table class="tbl text-sm">
+            <thead><tr><th style="width:60%;">รายการ</th><th style="width:20%;">สถานะ</th><th style="width:20%;">คะแนน</th></tr></thead>
+            <tbody>
+              <tr><td>✨ Safety Talk (เข้าร่วมครบ)</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts plus">+5</td></tr>
+              <tr><td>🦺 PPE (รายเดือน)</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts">0</td></tr>
+              <tr><td>🚛 Truck Inspection</td><td class="pts" style="color: #166534;">ผ่าน</td><td class="pts">0</td></tr>
+              <tr style="background: var(--yellow);"><td colspan="2" style="background: var(--yellow); font-weight: 800; text-align: right; padding-right: 1rem;">รวมรอบเดือน =</td><td class="pts" style="background: var(--yellow); font-size: 1.1rem;">+5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-6 text-center" style="background: var(--red); color: #fff;">
+        <div class="text-xs mb-2" style="color: var(--yellow);">คะแนน SHIPMENT + ROUND-UP</div>
+        <div class="font-mono text-lg mb-2 opacity-90">5,955 + 5</div>
+        <div class="text-5xl md:text-6xl font-black">= 5,960</div>
+        <div class="mt-2 text-sm">เฉลี่ย <strong style="color: var(--yellow);">99.3</strong> / shipment (รวม 2 zones)</div>
+      </div>
+
+      <div class="cutoff-note mt-4">
+        <div class="bang">⚠️</div>
+        <div class="text-sm">
+          <strong>หากตรวจพบ Alcohol หรือ Road Accident (CI)</strong> ในเดือนนั้น →
+          ถูก<strong>ตัดออกจากการประเมินทันที</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ranking context -->
+    <div class="mt-6 p-4" style="background: var(--pink); border-left: 6px solid var(--red);">
+      <div class="text-sm font-bold mb-1" style="color: var(--red);">📊 การนำคะแนนไปใช้</div>
+      <div class="text-sm">
+        • ผู้ขนส่งรายหนึ่งอาจวิ่งหลายโซน — <strong>คะแนนจากทุกโซนของผู้ขนส่งรายเดียวกันจะถูกรวมกัน</strong><br>
+        • เปรียบเทียบ<strong>ภายในกลุ่มเดียวกันเท่านั้น</strong> (A เทียบกับ Strategic Partner รายอื่น · D เทียบกับปูนถุงสัญญารายอื่น)<br>
+        • จัดอันดับ 3-5 รางวัล/กลุ่ม/เดือน และสะสมไปจัดอันดับประจำปี
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer class="py-8" style="background: var(--red); color: #fff;">
+  <div class="max-w-5xl mx-auto px-6 text-center">
+    <div class="text-lg font-black mb-1">Driver Ranking Program 2026 · INSEE</div>
+    <div class="text-xs mb-4" style="color: var(--yellow);">ติดต่อสอบถาม</div>
+    <div class="flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm">
+      <a href="tel:0866016834" class="hover:underline"><strong>ศุภนิดา</strong> 086-601-6834</a>
+      <a href="tel:0651191602" class="hover:underline"><strong>ณัฐพล</strong> 065-119-1602</a>
+      <a href="tel:0860016906" class="hover:underline"><strong>กวีพงศ์</strong> 086-001-6906</a>
+      <a href="tel:0818528657" class="hover:underline"><strong>ชวภณ</strong> 081-852-8657</a>
+      <a href="tel:0637899298" class="hover:underline"><strong>ปฎิภาณ</strong> 063-789-9298</a>
+      <a href="tel:0829849988" class="hover:underline"><strong>ธนา</strong> 082-984-9988</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector('[data-tab="' + id + '"]').classList.add('active');
+  // Scroll tab bar into view on mobile
+  document.querySelector('.tab-bar').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+</script>
+
+
+<script>
+  (function() {
+    function updateCountdown() {
+      var target = new Date('2026-05-01T00:00:00+07:00');
+      var now = new Date();
+      var diffMs = target - now;
+      var days = Math.ceil(diffMs / 86400000);
+      var el = document.getElementById('days-left');
+      if (!el) return;
+      if (days > 0) {
+        el.textContent = days;
+      } else if (days === 0) {
+        el.parentElement.innerHTML = '🚀 เริ่มโครงการแล้ววันนี้!';
+      } else {
+        el.parentElement.innerHTML = '✓ โครงการดำเนินการแล้ว';
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 60000); // refresh every minute
+  })();
+</script>
+
+</body>
+</html>
